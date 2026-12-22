@@ -846,6 +846,17 @@ export function validateBackup(backupObj: any): {
     };
   }
 
+  // Refuse a file whose rows could not be written back. Checked before anything is cleared.
+  const d = backupObj.data;
+  const rows = (a: any) => a === undefined || (Array.isArray(a) && a.every((x) => typeof x?.id === 'string'));
+  if (
+    !Array.isArray(d.entries) ||
+    ![d.entries, d.categories, d.limits, d.recurring, d.recurringOccurrences].every(rows) ||
+    !d.entries.every((e: any) => Number.isFinite(e.amount) && typeof e.currency === 'string' && typeof e.date === 'string')
+  ) {
+    return { valid: false, error: "This file isn't a valid backup. Choose a file exported from Quetzaly." };
+  }
+
   const entries = Array.isArray(backupObj.data.entries) ? backupObj.data.entries : [];
   const categories = Array.isArray(backupObj.data.categories) ? backupObj.data.categories : [];
   const limits = Array.isArray(backupObj.data.limits) ? backupObj.data.limits : [];
@@ -916,6 +927,9 @@ export async function importDatabase(backupObj: any, mode: 'replace' | 'merge'):
 
     let importedCount = 0;
 
+    // A put() that throws straight away does not cancel the transaction by itself,
+    // and the browser would then commit the clear() calls. Abort so nothing is lost.
+    try {
     if (mode === 'replace') {
       entryStore.clear();
       catStore.clear();
@@ -1014,6 +1028,9 @@ export async function importDatabase(backupObj: any, mode: 'replace' | 'merge'):
       entryReq.onerror = handleError;
 
       tx.oncomplete = () => resolve(importedCount);
+    }
+    } catch {
+      tx.abort();
     }
   });
 }
