@@ -19,6 +19,8 @@ export interface AdaptiveModalProps {
   showDragHandle?: boolean;
   /** Optional inline styles for card */
   cardStyle?: React.CSSProperties;
+  /** Optional inline styles for the backdrop/overlay (e.g. keyboard inset padding) */
+  overlayStyle?: React.CSSProperties;
   /** Optional touch event handlers for pull-to-dismiss */
   onTouchStart?: React.TouchEventHandler<HTMLDivElement>;
   onTouchMove?: React.TouchEventHandler<HTMLDivElement>;
@@ -34,6 +36,7 @@ export const AdaptiveModal: React.FC<AdaptiveModalProps> = ({
   className = '',
   showDragHandle = true,
   cardStyle,
+  overlayStyle,
   onTouchStart,
   onTouchMove,
   onTouchEnd,
@@ -45,7 +48,7 @@ export const AdaptiveModal: React.FC<AdaptiveModalProps> = ({
   return (
     <div
       className="fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
-      style={{ zIndex }}
+      style={{ zIndex, ...overlayStyle }}
       onClick={onClose}
     >
       <div

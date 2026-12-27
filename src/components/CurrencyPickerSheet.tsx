@@ -13,6 +13,7 @@ import {
 } from '../lib/currency';
 import { AdaptiveModal } from './AdaptiveModal';
 import { useModalStack } from '../lib/modalStack';
+import { useKeyboardInset } from '../lib/useKeyboardInset';
 
 interface CurrencyPickerSheetProps {
   id?: string;
@@ -40,6 +41,7 @@ export const CurrencyPickerSheet: React.FC<CurrencyPickerSheetProps> = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { zIndex } = useModalStack(id, isOpen, onClose);
+  const { inset: keyboardInset, viewportHeight } = useKeyboardInset(isOpen);
 
   useEffect(() => {
     if (isOpen) {
@@ -141,6 +143,17 @@ export const CurrencyPickerSheet: React.FC<CurrencyPickerSheetProps> = ({
       id={id}
       isOpen={isOpen}
       onClose={onClose}
+      // Fixed height: the sheet keeps its size while the list filters,
+      // so the header and search bar never jump or drop as you type.
+      className="h-[90dvh] sm:h-[85dvh]"
+      // When the iPhone keyboard is open, sit the sheet just above it
+      // and shrink it to the visible area so nothing hides underneath.
+      overlayStyle={keyboardInset > 0 ? { paddingBottom: keyboardInset } : undefined}
+      cardStyle={
+        keyboardInset > 0
+          ? { height: Math.round(viewportHeight * 0.9), maxHeight: Math.round(viewportHeight * 0.9) }
+          : undefined
+      }
     >
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-subtle)] shrink-0">
@@ -166,7 +179,7 @@ export const CurrencyPickerSheet: React.FC<CurrencyPickerSheetProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search, e.g. quetzal or GTQ"
-            className="w-full pl-10 pr-9 py-2.5 text-xs rounded-2xl bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] focus:outline-none"
+            className="w-full pl-10 pr-9 py-2.5 text-base sm:text-xs rounded-2xl bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] focus:outline-none"
           />
           {searchQuery && (
             <button
@@ -181,7 +194,7 @@ export const CurrencyPickerSheet: React.FC<CurrencyPickerSheetProps> = ({
       </div>
 
       {/* Scrollable Currency List */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-6 py-2 space-y-4">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 py-2 space-y-4">
         {/* Top Sections when not searching */}
         {!isSearching && (
           <>
