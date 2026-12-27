@@ -10,6 +10,8 @@ import { CurrencyPickerSheet } from './CurrencyPickerSheet';
 import { ChevronRight, Check, X } from 'lucide-react';
 import { AdaptiveModal, AdaptiveModalActions } from './AdaptiveModal';
 import { exportDatabase, validateBackup, importDatabase, requestPersistentStorage } from '../lib/db';
+import { entriesToCsv } from '../lib/csvExport';
+import { formatDateKey } from '../lib/periodMath';
 import { computeBackupSafety, describeLastBackup, summariseBackupContents } from '../lib/backupSafety';
 import { getPersistenceState } from '../lib/storagePersistence';
 import { usePWA } from '../hooks/usePWA';
@@ -135,6 +137,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     URL.revokeObjectURL(url);
     setIsExportModalOpen(false);
     await onSaveSettings({ lastBackupAt: Date.now(), backupPromptDismissedAtCount: undefined });
+  };
+
+  const handleExportCsv = () => {
+    // The byte-order mark tells Excel the file is UTF-8, so accents survive
+    const csv = '\uFEFF' + entriesToCsv(entries, categories, settings.homeCurrency);
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `quetzaly-entries-${formatDateKey(new Date())}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -281,7 +294,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Your Setup Card */}
       <div className="bg-[var(--bg-surface)] rounded-[28px] p-6 border border-[var(--border-subtle)] space-y-4">
         <div>
-          <span className="text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase block mb-1">
+          <span className="text-[12px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase block mb-1">
             Your setup
           </span>
           <p className="text-base font-medium text-[var(--text-primary)] leading-relaxed">
@@ -306,7 +319,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Organize & App Sections */}
       <div className="space-y-6">
         <div>
-          <span className="text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase px-1 block mb-2">
+          <span className="text-[12px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase px-1 block mb-2">
             Organize
           </span>
           <div className="bg-[var(--bg-surface)] rounded-[28px] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
@@ -353,7 +366,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div>
-          <span className="text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase px-1 block mb-2">
+          <span className="text-[12px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase px-1 block mb-2">
             App
           </span>
           <div className="bg-[var(--bg-surface)] rounded-[28px] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
@@ -417,7 +430,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div>
-          <span className="text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase px-1 block mb-2">
+          <span className="text-[12px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase px-1 block mb-2">
             Backup
           </span>
           <div className="bg-[var(--bg-surface)] rounded-[28px] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
@@ -426,12 +439,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <span className="block text-sm font-medium text-[var(--text-primary)]">Last backup</span>
-                  <span className="block text-[11px] text-[var(--text-secondary)] mt-0.5">
+                  <span className="block text-[12px] text-[var(--text-secondary)] mt-0.5">
                     {describeLastBackup(backupSafety)}
                   </span>
                 </div>
                 <span
-                  className={`text-[11px] font-semibold tabular-nums shrink-0 px-2 py-1 rounded-lg ${
+                  className={`text-[12px] font-semibold tabular-nums shrink-0 px-2 py-1 rounded-lg ${
                     backupSafety.isAtRisk
                       ? 'text-[var(--accent-amber,#FFB020)] bg-[var(--accent-amber,#FFB020)]/10'
                       : 'text-[var(--text-secondary)] bg-[var(--bg-elevated)]'
@@ -449,7 +462,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <div className="flex items-start justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
                   <div className="min-w-0">
                     <span className="block text-sm font-medium text-[var(--text-primary)]">Device storage</span>
-                    <span className="block text-[11px] text-[var(--text-secondary)] mt-0.5 leading-relaxed">
+                    <span className="block text-[12px] text-[var(--text-secondary)] mt-0.5 leading-relaxed">
                       {persistence.persisted
                         ? 'This browser has agreed to keep your data.'
                         : 'The browser may clear this data if space runs short.'}
@@ -459,7 +472,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <button
                       type="button"
                       onClick={handleEnablePersistence}
-                      className="shrink-0 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:opacity-80 transition-opacity cursor-pointer"
+                      className="shrink-0 text-[12px] font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:opacity-80 transition-opacity cursor-pointer"
                     >
                       Keep data
                     </button>
@@ -468,6 +481,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               )}
             </div>
 
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={entries.length === 0}
+              className="w-full flex items-center justify-between p-4 text-left hover:bg-[var(--bg-elevated)]/40 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span>
+                <span className="block text-sm font-medium text-[var(--text-primary)]">Export as spreadsheet</span>
+                <span className="block text-xs text-[var(--text-secondary)] mt-0.5">CSV for Excel or Google Sheets, not a backup</span>
+              </span>
+              <ChevronRight className="w-4 h-4 text-[var(--text-secondary)]" />
+            </button>
             <button
               type="button"
               onClick={handleOpenExportModal}
@@ -496,7 +521,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Rates Credit */}
-      <div className="pt-4 text-center text-[11px] text-[var(--text-secondary)]">
+      <div className="pt-4 text-center text-[12px] text-[var(--text-secondary)]">
         <span>Rates by </span>
         <a
           href="https://api.frankfurter.dev"
@@ -578,7 +603,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             {/* Live preview line */}
-            <p className="text-[11px] text-[var(--text-secondary)] pt-1">
+            <p className="text-[12px] text-[var(--text-secondary)] pt-1">
               Next cycle: {nextCycleStr}. Short months start on their last day.
             </p>
           </div>
@@ -587,7 +612,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="flex items-center justify-between py-3 border-t border-[var(--border-subtle)]">
             <div>
               <p className="text-xs font-semibold text-[var(--text-primary)]">Roll over leftovers</p>
-              <p className="text-[11px] text-[var(--text-secondary)]">Add what&apos;s left to the next cycle</p>
+              <p className="text-[12px] text-[var(--text-secondary)]">Add what&apos;s left to the next cycle</p>
             </div>
             <button
               type="button"
@@ -639,7 +664,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="flex items-center justify-between py-2 border-b border-[var(--border-subtle)]">
             <div>
               <p className="text-xs font-semibold text-[var(--text-primary)]">Include receipt photos</p>
-              <p className="text-[11px] text-[var(--text-secondary)]">Adds photos to the backup file</p>
+              <p className="text-[12px] text-[var(--text-secondary)]">Adds photos to the backup file</p>
             </div>
             <button
               type="button"
@@ -717,14 +742,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <p className="text-xs font-semibold text-[var(--text-primary)]">
                       {preview.entryCount} {preview.entryCount === 1 ? 'entry' : 'entries'}, {range}
                     </p>
-                    <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                    <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
                       {preview.currencies.length > 0
                         ? `Currencies: ${preview.currencies.slice(0, 6).join(', ')}${
                             preview.currencies.length > 6 ? ` and ${preview.currencies.length - 6} more` : ''
                           }`
                         : 'No currencies recorded'}
                     </p>
-                    <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">{summaryCounts}</p>
+                    <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">{summaryCounts}</p>
                   </div>
                 );
               })()}
@@ -743,7 +768,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         <p className="text-xs font-semibold text-[var(--text-primary)]">
                           This backup uses {backupHomeCurrency} as its home currency. This device uses {deviceHomeCurrency}.
                         </p>
-                        <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                        <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
                           Merge is disabled to prevent mixing different currencies. Replace will restore {backupHomeCurrency} and all data.
                         </p>
                       </div>
@@ -753,7 +778,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <div className="space-y-4 pt-2">
                         <div className="p-4 rounded-2xl border border-red-500/20 bg-red-500/5 space-y-1">
                           <p className="text-xs font-semibold text-red-500">Are you sure?</p>
-                          <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                          <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
                             This will permanently erase all data on this device and replace it with this backup. This cannot be undone.
                           </p>
                         </div>
@@ -773,7 +798,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           <span className="block text-xs font-semibold text-[var(--text-primary)]">
                             Merge into current data
                           </span>
-                          <span className="block text-[11px] text-[var(--text-secondary)]">
+                          <span className="block text-[12px] text-[var(--text-secondary)]">
                             {isCurrencyDifferent
                               ? 'Unavailable: currencies differ between backup and device.'
                               : "Adds entries from backup without deleting what's already here."}
@@ -788,7 +813,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           <span className="block text-xs font-semibold text-red-500">
                             Replace everything on this device
                           </span>
-                          <span className="block text-[11px] text-[var(--text-secondary)]">
+                          <span className="block text-[12px] text-[var(--text-secondary)]">
                             Erases all current data and restores exactly what is in this backup.
                           </span>
                         </button>

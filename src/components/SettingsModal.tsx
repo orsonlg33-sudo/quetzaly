@@ -146,7 +146,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <p className="font-bold">
                     Change Home Currency to {homeCurrency}?
                   </p>
-                  <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">
+                  <p className="text-[12px] text-amber-800 dark:text-amber-300 mt-0.5">
                     All original logged transaction amounts and currencies will remain completely intact. Your converted home amounts will be safely recomputed with current exchange rates.
                   </p>
                 </div>
@@ -183,7 +183,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <p className="text-xs font-semibold text-[#2C2523] dark:text-[#F7F4F0]">
                   Appearance
                 </p>
-                <p className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+                <p className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
                   {theme === 'dark' ? 'Warm Dark Basalt' : 'Soft Terracotta Stone'}
                 </p>
               </div>
@@ -205,7 +205,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Calendar className="w-4 h-4 text-[#C85A32]" />
                 Month starts on day: <strong className="text-[#C85A32] ml-1">{startDay}</strong>
               </label>
-              <span className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+              <span className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
                 (Default: 22)
               </span>
             </div>
@@ -219,14 +219,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               className="w-full accent-[#C85A32] cursor-pointer"
             />
 
-            <div className="flex items-center justify-between text-[10px] text-[#706764] dark:text-[#B5ADA9] px-0.5">
+            <div className="flex items-center justify-between text-[11.5px] text-[#706764] dark:text-[#B5ADA9] px-0.5">
               <span>Day 1 (Calendar)</span>
               <span>Day 15 (Mid-month)</span>
               <span>Day 22 (Default)</span>
               <span>Day 31 (Month-end)</span>
             </div>
 
-            <p className="text-[11px] text-[#706764] dark:text-[#B5ADA9] bg-[#F5EFE9] dark:bg-[#2C2624] p-2.5 rounded-xl">
+            <p className="text-[12px] text-[#706764] dark:text-[#B5ADA9] bg-[#F5EFE9] dark:bg-[#2C2624] p-2.5 rounded-xl">
               💡 If a month has fewer days than day {startDay} (such as February having 28/29 days or April having 30), the period automatically starts on that month&apos;s last day without leaving gaps or overlaps.
             </p>
           </div>
@@ -251,7 +251,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <ChevronDown className="w-4 h-4 text-[#706764] shrink-0 ml-2" />
             </button>
-            <p className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+            <p className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
               Home currency is changed only here. Logging an entry in another currency converts to this home currency.
             </p>
           </div>
@@ -262,7 +262,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <p className="text-xs font-semibold text-[#2C2523] dark:text-[#F7F4F0]">
                 Roll over leftover balance
               </p>
-              <p className="text-[11px] text-[#706764] dark:text-[#B5ADA9] mt-0.5">
+              <p className="text-[12px] text-[#706764] dark:text-[#B5ADA9] mt-0.5">
                 {rolloverEnabled
                   ? 'ON: Leftover from previous cycles is added to this cycle&apos;s starting budget.'
                   : 'OFF: Each period starts fresh at zero; carried over amount is shown on a separate line.'}
@@ -295,7 +295,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <p className="text-xs font-semibold text-[#2C2523] dark:text-[#F7F4F0]">
                     Manage Categories
                   </p>
-                  <p className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+                  <p className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
                     Add, edit emoji/color, or safely archive
                   </p>
                 </div>
@@ -323,7 +323,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <p className="text-xs font-semibold text-[#2C2523] dark:text-[#F7F4F0]">
                     Budget Limits
                   </p>
-                  <p className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+                  <p className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
                     Set overall cycle and category limits
                   </p>
                 </div>
@@ -347,12 +347,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Sparkles className="w-3.5 h-3.5 text-[#C85A32]" />
                 Sample Test Data
               </span>
-              <span className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+              <span className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
                 {sampleCount > 0 ? `${sampleCount} sample entries` : 'None loaded'}
               </span>
             </div>
 
-            <p className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+            <p className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
               Load friendly realistic sample entries to test the cycle calculations and category charts, or clear them anytime with one tap.
             </p>
 
@@ -387,7 +387,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <p className="font-semibold text-[#2C2523] dark:text-[#F7F4F0]">
                   IndexedDB Storage
                 </p>
-                <p className="text-[10px] text-[#706764] dark:text-[#B5ADA9]">
+                <p className="text-[11.5px] text-[#706764] dark:text-[#B5ADA9]">
                   {isPersisted ? 'Persistent storage granted' : 'Client-side storage active'}
                 </p>
               </div>
@@ -397,7 +397,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={handleRequestPersistence}
-                className="text-[11px] font-semibold text-[#C85A32] hover:underline"
+                className="text-[12px] font-semibold text-[#C85A32] hover:underline"
               >
                 Request persist
               </button>
@@ -405,7 +405,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Exchange Rates API Attribution Credit */}
-          <div className="pt-2 text-center text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+          <div className="pt-2 text-center text-[12px] text-[#706764] dark:text-[#B5ADA9]">
             <span>Rates by </span>
             <a
               href="https://api.frankfurter.dev"

@@ -89,3 +89,15 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* iPhones zoom the page when a focused field has text under 16px */
+@media (pointer: coarse) {
+  input.text-xs,
+  input.text-sm,
+  textarea.text-xs,
+  textarea.text-sm,
+  select.text-xs,
+  select.text-sm {
+    font-size: 16px;
+  }
+}

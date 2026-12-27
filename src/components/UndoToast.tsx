@@ -69,7 +69,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
             </span>
             <div>
               <p className="text-xs font-semibold text-white">{action.title}</p>
-              <p className="text-[11px] text-[#B5ADA9]">
+              <p className="text-[12px] text-[#B5ADA9]">
                 {action.type === 'add'
                   ? 'Saved to current cycle'
                   : action.type === 'edit'
@@ -91,7 +91,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
 
         {/* Line 2: Buttons ("Undo" amber filled, "Add receipt" outline) */}
         <div className="flex items-center justify-end gap-2 pt-1">
-          {action.type === 'add' && !action.entry.photoUrl && onAddReceiptShortcut && (
+          {action.type === 'add' && !action.entry.photoUrl && !action.entry.hasPhoto && onAddReceiptShortcut && (
             <button
               type="button"
               onClick={() => {

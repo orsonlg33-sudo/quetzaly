@@ -195,7 +195,7 @@ export const DailyBarChart: React.FC<DailyBarChartProps> = ({
                 : { left: `${activeCenterPct}%` }
             }
           >
-            <div className="bg-[#14150F] text-[#F2F1EA] dark:bg-[#222520] dark:text-[#F2F1EA] text-[10px] font-semibold px-2 py-1 rounded-md shadow-lg whitespace-nowrap border border-white/10">
+            <div className="bg-[#14150F] text-[#F2F1EA] dark:bg-[#222520] dark:text-[#F2F1EA] text-[11.5px] font-semibold px-2 py-1 rounded-md shadow-lg whitespace-nowrap border border-white/10">
               {activeDay.formattedDateLabel} · {formatCents(activeDay.totalCents, currency)}
             </div>
           </div>
@@ -216,7 +216,7 @@ export const DailyBarChart: React.FC<DailyBarChartProps> = ({
               className="absolute left-0 right-0 border-b border-dashed border-[var(--text-secondary)]/40 pointer-events-none z-0 flex items-center justify-end"
               style={{ bottom: `${avgHeightPct}%` }}
             >
-              <span className="text-[9px] text-[var(--text-secondary)] pr-1 -translate-y-2">
+              <span className="text-[11.5px] text-[var(--text-secondary)] pr-1 -translate-y-2">
                 avg
               </span>
             </div>
@@ -259,7 +259,7 @@ export const DailyBarChart: React.FC<DailyBarChartProps> = ({
         </div>
 
         {/* Axis Labels: non-overlapping start, Today, and end labels inside chart bounds */}
-        <div className="relative w-full h-6 pt-2 text-[11px] font-medium text-[var(--text-secondary)]">
+        <div className="relative w-full h-6 pt-2 text-[12px] font-medium text-[var(--text-secondary)]">
           {axisLayout.showStart && (
             <span className="absolute left-0 bottom-0 whitespace-nowrap">
               {axisLayout.startIsTodayCombined ? (

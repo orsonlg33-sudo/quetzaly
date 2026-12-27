@@ -21,6 +21,8 @@ import {
   addEntry,
   updateEntry,
   deleteEntry,
+  loadEntryPhoto,
+  withoutPhoto,
   clearAllSampleData,
   loadCrossBorderSampleToDB,
   bulkAddEntries,
@@ -90,6 +92,12 @@ import { RecurringModal } from './components/RecurringModal';
 import { HomeDueSection } from './components/HomeDueSection';
 import { WelcomeModal } from './components/WelcomeModal';
 
+/** Local midnight for a YYYY-MM-DD key */
+function dayFromKey(key: string): Date {
+  const { year, month, day } = parseDate(key);
+  return new Date(year, month - 1, day);
+}
+
 export default function App() {
   const { updateAvailable, reloadApp } = usePWA();
   const [dismissedUpdateToast, setDismissedUpdateToast] = useState<boolean>(false);
@@ -108,6 +116,9 @@ export default function App() {
   const [activePeriod, setActivePeriod] = useState<BudgetPeriod>(() =>
     getPeriodForDate(new Date(), DEFAULT_SETTINGS.monthStartDay)
   );
+
+  // Today's date, refreshed when the day changes while the app is open
+  const [todayKey, setTodayKey] = useState<string>(() => getTodayDateString());
 
   // Modals state
   const [isEntryModalOpen, setIsEntryModalOpen] = useState<boolean>(false);
@@ -387,18 +398,35 @@ export default function App() {
     loadData();
   }, [loadData]);
 
-  // Date change and online listeners
+  // Notice a new day while the app stays open. Phones pause timers in the
+  // background, so also check whenever the app comes back to the front.
   useEffect(() => {
-    let lastDate = getTodayDateString();
-    const interval = setInterval(() => {
-      const today = getTodayDateString();
-      if (today !== lastDate) {
-        lastDate = today;
-        checkRecurringEntries(recurringRules, settings.homeCurrency);
-      }
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [recurringRules, settings.homeCurrency, checkRecurringEntries]);
+    const checkDate = () => {
+      if (document.visibilityState === 'visible') setTodayKey(getTodayDateString());
+    };
+    const interval = setInterval(checkDate, 30000);
+    document.addEventListener('visibilitychange', checkDate);
+    window.addEventListener('focus', checkDate);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', checkDate);
+      window.removeEventListener('focus', checkDate);
+    };
+  }, []);
+
+  const lastProcessedDayRef = React.useRef<string>(todayKey);
+  useEffect(() => {
+    const previousDay = lastProcessedDayRef.current;
+    if (previousDay === todayKey) return;
+    lastProcessedDayRef.current = todayKey;
+    const startDay = settings.monthStartDay || 22;
+    const oldCycle = getPeriodForDate(dayFromKey(previousDay), startDay);
+    // Follow the cycle over, unless the user is looking at a different one
+    setActivePeriod((prev) =>
+      prev.id === oldCycle.id ? getPeriodForDate(dayFromKey(todayKey), startDay) : prev
+    );
+    checkRecurringEntries(recurringRules, settings.homeCurrency);
+  }, [todayKey, recurringRules, settings.homeCurrency, settings.monthStartDay, checkRecurringEntries]);
 
   // Listen to 'online' event to auto-convert pending entries
   useEffect(() => {
@@ -443,8 +471,8 @@ export default function App() {
 
   // True current calendar period (based on today's date)
   const currentCalendarPeriod = useMemo(() => {
-    return getPeriodForDate(new Date(), settings.monthStartDay || 22);
-  }, [settings.monthStartDay]);
+    return getPeriodForDate(dayFromKey(todayKey), settings.monthStartDay || 22);
+  }, [settings.monthStartDay, todayKey]);
 
   // Previous budget period for cycle-over-cycle comparisons
   const previousPeriod = useMemo(() => {
@@ -510,8 +538,9 @@ export default function App() {
     const isEdit = Boolean(entryData.id);
 
     if (isEdit && entryData.id) {
-      const existing = entries.find((e) => e.id === entryData.id);
-      if (!existing) return;
+      const stored = entries.find((e) => e.id === entryData.id);
+      if (!stored) return;
+      const existing = await loadEntryPhoto(stored);
 
       const updated: FinanceEntry = {
         ...existing,
@@ -520,7 +549,7 @@ export default function App() {
       } as FinanceEntry;
 
       await updateEntry(updated);
-      setEntries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+      setEntries((prev) => prev.map((e) => (e.id === updated.id ? withoutPhoto(updated) : e)));
 
       // Trigger undo
       setUndoAction({
@@ -556,7 +585,7 @@ export default function App() {
       };
 
       await addEntry(newEntry);
-      setEntries((prev) => [newEntry, ...prev]);
+      setEntries((prev) => [withoutPhoto(newEntry), ...prev]);
       // The data now matters to someone. Browsers weigh this request against
       // engagement, so it is made here rather than on first paint.
       void requestPersistentStorage();
@@ -587,9 +616,10 @@ export default function App() {
   };
 
   // Duplicate entry handler
-  const handleDuplicateEntry = (entry: FinanceEntry) => {
+  const handleDuplicateEntry = async (entry: FinanceEntry) => {
+    const { hasPhoto: _hasPhoto, ...source } = await loadEntryPhoto(entry);
     setEditingEntry({
-      ...entry,
+      ...source,
       id: '',
       date: formatDateKey(new Date()),
       note: entry.note ? `${entry.note} (Copy)` : 'Copy',
@@ -598,7 +628,8 @@ export default function App() {
   };
 
   // Delete entry handler
-  const handleDeleteEntry = async (entry: FinanceEntry) => {
+  const handleDeleteEntry = async (listed: FinanceEntry) => {
+    const entry = await loadEntryPhoto(listed); // keeps the photo available for Undo
     await deleteEntry(entry.id);
     setEntries((prev) => prev.filter((e) => e.id !== entry.id));
 
@@ -644,11 +675,11 @@ export default function App() {
       }
     } else if (action.type === 'delete') {
       await addEntry(action.entry);
-      setEntries((prev) => [action.entry, ...prev]);
+      setEntries((prev) => [withoutPhoto(action.entry), ...prev]);
     } else if (action.type === 'edit' && action.previousEntry) {
       await updateEntry(action.previousEntry);
       setEntries((prev) =>
-        prev.map((e) => (e.id === action.previousEntry!.id ? action.previousEntry! : e))
+        prev.map((e) => (e.id === action.previousEntry!.id ? withoutPhoto(action.previousEntry!) : e))
       );
     }
     setUndoAction(null);
@@ -807,13 +838,20 @@ export default function App() {
     setIsRecurringModalOpen(true);
   };
 
+  const handleEditEntry = async (entry: FinanceEntry) => {
+    setEditingEntry(await loadEntryPhoto(entry));
+    setIsEntryModalOpen(true);
+  };
+
+  const handleViewReceipt = async (entry: FinanceEntry) => {
+    setActiveReceiptEntry(await loadEntryPhoto(entry));
+    setIsReceiptModalOpen(true);
+  };
+
   // Add receipt shortcut handler from Undo toast
   const handleAddReceiptShortcut = (entryId: string) => {
     const target = entries.find((e) => e.id === entryId);
-    if (target) {
-      setEditingEntry(target);
-      setIsEntryModalOpen(true);
-    }
+    if (target) void handleEditEntry(target);
   };
 
   // Replace photo on receipt viewer
@@ -830,7 +868,7 @@ export default function App() {
         updatedAt: Date.now(),
       };
       await updateEntry(updated);
-      setEntries((prev) => prev.map((e) => (e.id === entryId ? updated : e)));
+      setEntries((prev) => prev.map((e) => (e.id === entryId ? withoutPhoto(updated) : e)));
       setActiveReceiptEntry(updated);
     } catch (err) {
       console.error('Failed to replace photo:', err);
@@ -845,6 +883,7 @@ export default function App() {
     const updated: FinanceEntry = {
       ...target,
       photoUrl: undefined,
+      hasPhoto: false,
       updatedAt: Date.now(),
     };
     await updateEntry(updated);
@@ -964,11 +1003,11 @@ export default function App() {
       rules: recurringRules,
       occurrences: recordedOccurrences,
       period: activePeriod,
-      today: getTodayDateString(),
+      today: todayKey,
       homeCurrency: settings.homeCurrency,
       getRate: (currency) => getCachedRate(currency, settings.homeCurrency),
     });
-  }, [recurringRules, recordedOccurrences, activePeriod, settings.homeCurrency]);
+  }, [recurringRules, recordedOccurrences, activePeriod, settings.homeCurrency, todayKey]);
 
   // Save Settings handler with home currency recomputation support
   const handleSaveSettings = async (
@@ -1008,7 +1047,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleClearSampleData}
-              className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--danger)] hover:underline shrink-0 cursor-pointer"
+              className="flex items-center gap-1 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--danger)] hover:underline shrink-0 cursor-pointer"
             >
               <Trash2 className="w-3 h-3" />
               <span>Clear sample data</span>
@@ -1050,7 +1089,7 @@ export default function App() {
                   <p className="text-xs font-semibold text-[var(--text-primary)]">
                     {backupSafety.entriesSinceBackup} {backupSafety.entriesSinceBackup === 1 ? 'entry' : 'entries'} exist only on this device
                   </p>
-                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed mt-0.5">
+                  <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed mt-0.5">
                     Export a backup from Settings so clearing your browser cannot take them.
                   </p>
                 </div>
@@ -1058,7 +1097,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('settings')}
-                    className="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--accent-amber,#FFB020)] text-[#0F100E] hover:opacity-90 transition-opacity cursor-pointer"
+                    className="text-[12px] font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--accent-amber,#FFB020)] text-[#0F100E] hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     Export
                   </button>
@@ -1067,7 +1106,7 @@ export default function App() {
                     onClick={() =>
                       handleSaveSettings({ backupPromptDismissedAtCount: backupSafety.entriesSinceBackup })
                     }
-                    className="text-[11px] font-medium px-2 py-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="text-[12px] font-medium px-2 py-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                   >
                     Later
                   </button>
@@ -1111,7 +1150,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleLoadSampleData}
-                    className="text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer pt-1"
+                    className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer pt-1"
                   >
                     Try with sample data
                   </button>
@@ -1175,16 +1214,10 @@ export default function App() {
                   categories={categories}
                   settings={settings}
                   recurringRules={recurringRules}
-                  onEdit={(entry) => {
-                    setEditingEntry(entry);
-                    setIsEntryModalOpen(true);
-                  }}
+                  onEdit={handleEditEntry}
                   onDuplicate={handleDuplicateEntry}
                   onDelete={handleDeleteEntry}
-                  onViewReceipt={(entry) => {
-                    setActiveReceiptEntry(entry);
-                    setIsReceiptModalOpen(true);
-                  }}
+                  onViewReceipt={handleViewReceipt}
                   onUpdateRate={handleUpdateEntryRate}
                   onOpenRecurring={handleOpenRecurringFromEntry}
                 />
@@ -1201,16 +1234,10 @@ export default function App() {
               categories={categories}
               settings={settings}
               recurringRules={recurringRules}
-              onEdit={(entry) => {
-                setEditingEntry(entry);
-                setIsEntryModalOpen(true);
-              }}
+              onEdit={handleEditEntry}
               onDuplicate={handleDuplicateEntry}
               onDelete={handleDeleteEntry}
-              onViewReceipt={(entry) => {
-                setActiveReceiptEntry(entry);
-                setIsReceiptModalOpen(true);
-              }}
+              onViewReceipt={handleViewReceipt}
               onUpdateRate={handleUpdateEntryRate}
               onOpenRecurring={handleOpenRecurringFromEntry}
               showSearch={true}
@@ -1297,6 +1324,7 @@ export default function App() {
         }}
         onSave={handleSaveEntry}
         categories={categories}
+        entries={entries}
         settings={settings}
         editingEntry={editingEntry}
         onOpenCategoryManager={() => setIsCategoryManagerOpen(true)}

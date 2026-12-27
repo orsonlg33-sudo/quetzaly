@@ -139,7 +139,7 @@ export const VelocityHeroCard: React.FC<VelocityHeroCardProps> = ({
       {/* Metrics Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 border-b border-[#2C2523]/6 dark:border-white/5 pb-4">
         <div>
-          <span className="text-[11px] uppercase tracking-wider font-semibold text-[#706764] dark:text-[#B5ADA9] block">
+          <span className="text-[12px] uppercase tracking-wider font-semibold text-[#706764] dark:text-[#B5ADA9] block">
             {periodIncome > 0 ? 'Remaining to Spend' : 'No Income Logged Yet'}
           </span>
           <div className="text-2xl sm:text-3xl font-bold text-[#2C2523] dark:text-[#F7F4F0] tabular-nums mt-0.5">
@@ -151,14 +151,14 @@ export const VelocityHeroCard: React.FC<VelocityHeroCardProps> = ({
 
         <div className="flex items-center gap-4 text-xs">
           <div>
-            <span className="text-[10px] text-[#706764] dark:text-[#B5ADA9] block">Days Remaining</span>
+            <span className="text-[11.5px] text-[#706764] dark:text-[#B5ADA9] block">Days Remaining</span>
             <span className="font-semibold text-[#2C2523] dark:text-[#F7F4F0]">
               {daysRemaining} {daysRemaining === 1 ? 'day' : 'days'}
             </span>
           </div>
 
           <div className="border-l border-[#2C2523]/10 dark:border-white/10 pl-4">
-            <span className="text-[10px] text-[#706764] dark:text-[#B5ADA9] block">
+            <span className="text-[11.5px] text-[#706764] dark:text-[#B5ADA9] block">
               {periodIncome > 0 ? 'Daily Safe Allowance' : 'Avg Daily Spend'}
             </span>
             <span className="font-bold text-[#C85A32] tabular-nums">
@@ -174,7 +174,7 @@ export const VelocityHeroCard: React.FC<VelocityHeroCardProps> = ({
           <span className="font-bold text-[#2C2523] dark:text-[#F7F4F0]">
             Spending Velocity (Cumulative)
           </span>
-          <div className="flex items-center gap-3 text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+          <div className="flex items-center gap-3 text-[12px] text-[#706764] dark:text-[#B5ADA9]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-0.5 bg-[#C85A32] rounded-full inline-block" />
               This Cycle
@@ -213,7 +213,7 @@ export const VelocityHeroCard: React.FC<VelocityHeroCardProps> = ({
                 x={paddingLeft - 6}
                 y={getY(maxVal) + 3}
                 textAnchor="end"
-                className="fill-[#706764] dark:fill-[#B5ADA9] text-[9px] tabular-nums"
+                className="fill-[#706764] dark:fill-[#B5ADA9] text-[11.5px] tabular-nums"
               >
                 {formatCents(maxVal, currency)}
               </text>
@@ -232,7 +232,7 @@ export const VelocityHeroCard: React.FC<VelocityHeroCardProps> = ({
                 x={paddingLeft - 6}
                 y={getY(maxVal / 2) + 3}
                 textAnchor="end"
-                className="fill-[#706764] dark:fill-[#B5ADA9] text-[9px] tabular-nums"
+                className="fill-[#706764] dark:fill-[#B5ADA9] text-[11.5px] tabular-nums"
               >
                 {formatCents(maxVal / 2, currency)}
               </text>
@@ -250,7 +250,7 @@ export const VelocityHeroCard: React.FC<VelocityHeroCardProps> = ({
                 x={paddingLeft - 6}
                 y={getY(0) + 3}
                 textAnchor="end"
-                className="fill-[#706764] dark:fill-[#B5ADA9] text-[9px] tabular-nums"
+                className="fill-[#706764] dark:fill-[#B5ADA9] text-[11.5px] tabular-nums"
               >
                 {formatCents(0, currency)}
               </text>
@@ -332,7 +332,7 @@ export const VelocityHeroCard: React.FC<VelocityHeroCardProps> = ({
         </div>
 
         {/* Hover details readout in strict English date format */}
-        <div className="flex items-center justify-between text-[11px] text-[#706764] dark:text-[#B5ADA9] mt-2 px-1">
+        <div className="flex items-center justify-between text-[12px] text-[#706764] dark:text-[#B5ADA9] mt-2 px-1">
           <span className="font-medium text-[#2C2523] dark:text-[#F7F4F0]">{formattedDayLabel}</span>
           <div className="flex items-center gap-3">
             <span className="font-semibold text-[#2C2523] dark:text-[#F7F4F0] tabular-nums">

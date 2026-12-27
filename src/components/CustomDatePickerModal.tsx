@@ -153,7 +153,7 @@ export const CustomDatePickerModal: React.FC<CustomDatePickerModalProps> = ({
           {weekDays.map((wd) => (
             <span
               key={wd}
-              className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] py-1"
+              className="text-[11.5px] font-bold uppercase tracking-wider text-[var(--text-secondary)] py-1"
             >
               {wd}
             </span>

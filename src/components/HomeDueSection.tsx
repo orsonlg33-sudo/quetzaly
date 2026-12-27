@@ -69,7 +69,7 @@ export const HomeDueSection: React.FC<HomeDueSectionProps> = ({
             <span className="text-xs font-semibold text-[var(--text-primary)] block truncate">
               {rule.note || category.name}
             </span>
-            <p className="text-[11px] text-[var(--text-secondary)]">
+            <p className="text-[12px] text-[var(--text-secondary)]">
               {dueDateLabel}
             </p>
           </div>
@@ -110,7 +110,7 @@ export const HomeDueSection: React.FC<HomeDueSectionProps> = ({
     <div className="w-full space-y-1 animate-in fade-in duration-150">
       {/* Header: DUE · N (plain text header, no boxed card wrapper) */}
       <div className="px-1 flex items-center justify-between">
-        <span className="text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+        <span className="text-[12px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
           DUE · {dueOccurrences.length}
         </span>
       </div>

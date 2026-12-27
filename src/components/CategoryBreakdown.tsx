@@ -178,7 +178,7 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
                     <span className="text-xs font-semibold text-[var(--text-primary)] block truncate">
                       {item.category.name}
                     </span>
-                    <span className="text-[11px] text-[var(--text-secondary)]">
+                    <span className="text-[12px] text-[var(--text-secondary)]">
                       {item.percentage.toFixed(0)}% of spending
                     </span>
                   </div>
@@ -191,7 +191,7 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
                   </span>
 
                   {hasPreviousCycleData && (
-                    <span className="text-[11px] block mt-0.5 font-medium tabular-nums">
+                    <span className="text-[12px] block mt-0.5 font-medium tabular-nums">
                       {item.isNew ? (
                         <span className="text-[var(--text-secondary)]">
                           New
@@ -226,7 +226,7 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
                       className="h-full rounded-full transition-all duration-300"
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-[var(--text-secondary)]">
+                  <div className="flex items-center justify-between text-[11.5px] text-[var(--text-secondary)]">
                     <span className={isOverLimit ? 'text-[var(--danger)] font-bold' : ''}>
                       {isOverLimit
                         ? `${formatCents(Math.abs(limitRemaining), currency)} over`

@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Search, Camera, ChevronRight, X } from 'lucide-react';
+import { Search, Camera, ChevronRight, X, CalendarRange } from 'lucide-react';
 import { Category, FinanceEntry, UserSettings, RecurringRule } from '../types/finance';
 import { formatCodeAmount, formatTransactionDate } from '../lib/currency';
 import { buildEntryDetailPresentation, buildHistoryRowPresentation } from '../lib/entryDisplay';
@@ -37,13 +37,21 @@ export const EntryList: React.FC<EntryListProps> = ({
   showSearch = false,
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [showDates, setShowDates] = useState<boolean>(false);
+  const [fromDate, setFromDate] = useState<string>('');
+  const [toDate, setToDate] = useState<string>('');
+  const isFiltering = Boolean(searchQuery.trim() || fromDate || toDate);
   const [activeDetailEntry, setActiveDetailEntry] = useState<FinanceEntry | null>(null);
 
   // Filter entries by search query if enabled
   const filteredEntries = useMemo(() => {
-    if (!searchQuery.trim()) return entries;
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    if (!q && !fromDate && !toDate) return entries;
+    // Dates picked in the wrong order still mean the same range
+    const [from, to] = fromDate && toDate && fromDate > toDate ? [toDate, fromDate] : [fromDate, toDate];
     return entries.filter((e) => {
+      if ((from && e.date < from) || (to && e.date > to)) return false;
+      if (!q) return true;
       const cat = categories.find((c) => c.id === e.categoryId);
       const catName = cat ? cat.name.toLowerCase() : '';
       const note = e.note ? e.note.toLowerCase() : '';
@@ -55,7 +63,15 @@ export const EntryList: React.FC<EntryListProps> = ({
         e.currency.toLowerCase().includes(q)
       );
     });
-  }, [entries, searchQuery, categories]);
+  }, [entries, searchQuery, categories, fromDate, toDate]);
+
+  const filteredTotals = useMemo(() => {
+    const totals = { expense: 0, income: 0 };
+    for (const e of filteredEntries) {
+      if (e.rateStatus !== 'pending') totals[e.type] += e.homeAmount;
+    }
+    return totals;
+  }, [filteredEntries]);
 
   if (entries.length === 0) {
     return (
@@ -104,14 +120,66 @@ export const EntryList: React.FC<EntryListProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search notes, categories, amounts"
-            className="w-full pl-11 pr-4 py-3 text-xs rounded-full bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            className="w-full pl-11 pr-12 py-3 text-xs rounded-full bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
           />
+          <button
+            type="button"
+            onClick={() => setShowDates((v) => !v)}
+            aria-label="Filter by date"
+            aria-expanded={showDates}
+            className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center cursor-pointer ${
+              fromDate || toDate ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            <CalendarRange className="w-4 h-4" />
+          </button>
         </div>
+      )}
+
+      {showSearch && showDates && (
+        <div className="p-4 rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
+            {([
+              ['From', fromDate, setFromDate],
+              ['To', toDate, setToDate],
+            ] as const).map(([label, value, setValue]) => (
+              <label key={label} className="block min-w-0 text-xs text-[var(--text-secondary)]">
+                {label}
+                <input
+                  type="date"
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  className="mt-1 block w-full min-w-0 appearance-none h-11 px-3 text-xs rounded-xl bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)]"
+                />
+              </label>
+            ))}
+          </div>
+          {(fromDate || toDate) && (
+            <button
+              type="button"
+              onClick={() => {
+                setFromDate('');
+                setToDate('');
+              }}
+              className="text-xs font-semibold text-[var(--accent)] cursor-pointer"
+            >
+              Clear dates
+            </button>
+          )}
+        </div>
+      )}
+
+      {showSearch && isFiltering && filteredEntries.length > 0 && (
+        <p className="px-2 text-xs text-[var(--text-secondary)] tabular-nums">
+          {filteredEntries.length} {filteredEntries.length === 1 ? 'entry' : 'entries'} · Spent{' '}
+          {formatCodeAmount(filteredTotals.expense, settings.homeCurrency)}
+          {filteredTotals.income > 0 && ` · Earned ${formatCodeAmount(filteredTotals.income, settings.homeCurrency)}`}
+        </p>
       )}
 
       {filteredEntries.length === 0 ? (
         <div className="w-full bg-[var(--bg-surface)] rounded-[28px] p-6 border border-[var(--border-subtle)] text-center text-xs text-[var(--text-secondary)]">
-          No transactions match &ldquo;{searchQuery}&rdquo;.
+          {searchQuery.trim() ? <>No transactions match &ldquo;{searchQuery}&rdquo;.</> : 'No transactions in these dates.'}
         </div>
       ) : (
         <div className="space-y-6">
@@ -128,7 +196,7 @@ export const EntryList: React.FC<EntryListProps> = ({
             return (
               <div key={dateKey} className="space-y-1">
                 {/* Date Header with Net Total on the Right */}
-                <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-secondary)] px-2 pb-1 border-b border-[var(--border-subtle)]">
+                <div className="flex items-center justify-between text-[12px] font-semibold text-[var(--text-secondary)] px-2 pb-1 border-b border-[var(--border-subtle)]">
                   <span>{formatTransactionDate(dateKey)}</span>
                   <span className="tabular-nums text-[var(--text-primary)]">
                     {formatCodeAmount(Math.abs(dayTotal), settings.homeCurrency)}
@@ -174,11 +242,11 @@ export const EntryList: React.FC<EntryListProps> = ({
                             </div>
 
                             {row.isForeign && row.conversionLine ? (
-                              <p className="text-[11px] text-[var(--text-secondary)] tabular-nums truncate mt-0.5">
+                              <p className="text-[12px] text-[var(--text-secondary)] tabular-nums truncate mt-0.5">
                                 {row.conversionLine}
                               </p>
                             ) : row.secondaryContext ? (
-                              <p className="text-[11px] text-[var(--text-secondary)] truncate mt-0.5">
+                              <p className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5">
                                 {row.secondaryContext}
                               </p>
                             ) : null}
@@ -187,7 +255,7 @@ export const EntryList: React.FC<EntryListProps> = ({
 
                         {/* Right: Home Currency Amount (expenses primary, income green with +) */}
                         <div className="flex items-center gap-1.5 shrink-0">
-                          {entry.photoUrl && (
+                          {entry.hasPhoto && (
                             <Camera className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                           )}
 
@@ -353,7 +421,7 @@ export const EntryList: React.FC<EntryListProps> = ({
 
                   <div className="py-3 flex items-center justify-between gap-3">
                     <span className="text-[var(--text-secondary)]">Receipt</span>
-                    {activeDetailEntry.photoUrl ? (
+                    {activeDetailEntry.hasPhoto ? (
                       <button
                         type="button"
                         onClick={() => onViewReceipt(activeDetailEntry)}

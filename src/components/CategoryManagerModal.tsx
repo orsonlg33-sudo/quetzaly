@@ -380,7 +380,7 @@ export const CategoryManagerModal: React.FC<CategoryManagerModalProps> = ({
               <div className="space-y-4 pt-1">
                 {filteredEmojiGroups.map((group) => (
                   <div key={group.name} className="space-y-1.5">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] block">
+                    <span className="text-[11.5px] uppercase font-bold tracking-wider text-[var(--text-secondary)] block">
                       {group.name}
                     </span>
                     <div className="grid grid-cols-7 gap-2">
@@ -405,7 +405,7 @@ export const CategoryManagerModal: React.FC<CategoryManagerModalProps> = ({
 
               {/* 8 Warm Chart Colours ONLY */}
               <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] block">
+                <span className="text-[11.5px] uppercase font-bold tracking-wider text-[var(--text-secondary)] block">
                   Color
                 </span>
                 <div className="flex items-center gap-2.5">

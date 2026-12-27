@@ -131,7 +131,7 @@ export const BudgetLimitsPage: React.FC<BudgetLimitsPageProps> = ({
 
       {/* Section 1: EVERY CYCLE (Overall) */}
       <div className="space-y-2">
-        <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block">
+        <span className="text-[11.5px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block">
           EVERY CYCLE
         </span>
 
@@ -164,7 +164,7 @@ export const BudgetLimitsPage: React.FC<BudgetLimitsPageProps> = ({
                 </div>
 
                 {/* Short left/over line */}
-                <p className={`text-[11px] font-medium ${isOverallOver ? 'text-[var(--danger)] font-bold' : 'text-[var(--text-secondary)]'}`}>
+                <p className={`text-[12px] font-medium ${isOverallOver ? 'text-[var(--danger)] font-bold' : 'text-[var(--text-secondary)]'}`}>
                   {isOverallOver
                     ? `${formatCents(Math.abs(overallRemaining), currency)} over`
                     : `${formatCents(overallRemaining, currency)} left`}
@@ -177,7 +177,7 @@ export const BudgetLimitsPage: React.FC<BudgetLimitsPageProps> = ({
 
       {/* Section 2: BY CATEGORY */}
       <div className="space-y-2">
-        <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block">
+        <span className="text-[11.5px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block">
           BY CATEGORY
         </span>
 
@@ -224,7 +224,7 @@ export const BudgetLimitsPage: React.FC<BudgetLimitsPageProps> = ({
                     />
                   </div>
 
-                  <p className={`text-[11px] font-medium ${isOver ? 'text-[var(--danger)] font-bold' : 'text-[var(--text-secondary)]'}`}>
+                  <p className={`text-[12px] font-medium ${isOver ? 'text-[var(--danger)] font-bold' : 'text-[var(--text-secondary)]'}`}>
                     {isOver
                       ? `${formatCents(Math.abs(remaining), currency)} over`
                       : `${formatCents(remaining, currency)} left`}
@@ -259,7 +259,7 @@ export const BudgetLimitsPage: React.FC<BudgetLimitsPageProps> = ({
         <div className="p-6 space-y-5 overflow-y-auto flex-1 min-h-0">
           {/* Header title */}
           <div>
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
               {editingLimit?.id ? (
                 editingLimit.type === 'overall' ? 'Editing · Overall' : `Editing · ${currentCategory?.name || 'Category'}`
               ) : (

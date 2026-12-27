@@ -31,8 +31,10 @@ export interface FinanceEntry {
   categoryId: string;
   /** Optional notes */
   note?: string;
-  /** Optional compressed receipt photo data URL */
+  /** Receipt photo data URL. Kept in its own store and loaded only when needed. */
   photoUrl?: string;
+  /** Set when a receipt photo is stored for this entry */
+  hasPhoto?: boolean;
   /** Optional marker if loaded from sample test data */
   isSample?: boolean;
   createdAt: number;

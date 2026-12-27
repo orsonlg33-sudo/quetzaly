@@ -30,7 +30,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-label="Home"
         >
           <Home className="w-5 h-5 mb-0.5" />
-          <span className="text-[11px]">Home</span>
+          <span className="text-[12px]">Home</span>
         </button>
 
         {/* Transactions Tab */}
@@ -43,7 +43,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-label="Transactions"
         >
           <ListFilter className="w-5 h-5 mb-0.5" />
-          <span className="text-[11px]">History</span>
+          <span className="text-[12px]">History</span>
         </button>
 
         {/* Central Floating Add Button (Amber Accent with dark plus icon) */}
@@ -68,7 +68,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-label="Insights"
         >
           <TrendingUp className="w-5 h-5 mb-0.5" />
-          <span className="text-[11px]">Insights</span>
+          <span className="text-[12px]">Insights</span>
         </button>
 
         {/* Settings Tab */}
@@ -81,7 +81,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-label="Settings"
         >
           <Settings className="w-5 h-5 mb-0.5" />
-          <span className="text-[11px]">Settings</span>
+          <span className="text-[12px]">Settings</span>
         </button>
       </div>
     </nav>

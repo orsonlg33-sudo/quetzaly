@@ -140,7 +140,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
       <div className="bg-[var(--bg-surface)] rounded-[28px] p-5 border border-[var(--border-subtle)] space-y-4">
         {ranges.canToggleMode ? (
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Comparison window
             </span>
             <div
@@ -152,7 +152,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                 type="button"
                 onClick={() => setComparisonMode('same_day')}
                 aria-pressed={ranges.mode === 'same_day'}
-                className={`px-3 py-1.5 text-[11px] font-semibold rounded-full transition-all cursor-pointer ${
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-full transition-all cursor-pointer ${
                   ranges.mode === 'same_day'
                     ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -164,7 +164,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                 type="button"
                 onClick={() => setComparisonMode('full_cycle')}
                 aria-pressed={ranges.mode === 'full_cycle'}
-                className={`px-3 py-1.5 text-[11px] font-semibold rounded-full transition-all cursor-pointer ${
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-full transition-all cursor-pointer ${
                   ranges.mode === 'full_cycle'
                     ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -175,7 +175,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+          <div className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             <span>
               {ranges.cycleStatus === 'completed' ? 'Completed cycle comparison' : 'Upcoming cycle'}
             </span>
@@ -205,7 +205,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
             <h3 className="text-sm font-bold text-[var(--text-primary)]">
               Category changes
             </h3>
-            <p className="text-[11px] text-[var(--text-secondary)]">
+            <p className="text-[12px] text-[var(--text-secondary)]">
               Largest shifts first · Tap a category to see the entries behind it
             </p>
           </div>
@@ -238,10 +238,10 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                       <span className="text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] block truncate">
                         {item.category.name}
                       </span>
-                      <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
+                      <p className="text-[12px] text-[var(--text-secondary)] leading-snug">
                         {item.changeLine}
                       </p>
-                      <p className="text-[11px] text-[var(--text-secondary)]/80 tabular-nums">
+                      <p className="text-[12px] text-[var(--text-secondary)]/80 tabular-nums">
                         Prev: {formatCodeAmount(item.previousAmountCents, homeCurrency)}
                       </p>
                     </div>
@@ -255,12 +255,12 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                       </span>
 
                       {item.isNewSpending ? (
-                        <span className="text-[11px] font-semibold text-[var(--accent)] block">
+                        <span className="text-[12px] font-semibold text-[var(--accent)] block">
                           New spending
                         </span>
                       ) : item.diffCents !== 0 ? (
                         <span
-                          className={`text-[11px] font-semibold block ${
+                          className={`text-[12px] font-semibold block ${
                             isIncrease
                               ? 'text-[var(--danger)]'
                               : isDecrease
@@ -275,7 +275,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                             : ''}
                         </span>
                       ) : (
-                        <span className="text-[11px] font-medium text-[var(--text-secondary)] block">
+                        <span className="text-[12px] font-medium text-[var(--text-secondary)] block">
                           No change (0%)
                         </span>
                       )}
@@ -336,7 +336,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
             {/* Period Totals Summary */}
             <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] tabular-nums">
               <div>
-                <span className="text-[11px] text-[var(--text-secondary)] block">
+                <span className="text-[12px] text-[var(--text-secondary)] block">
                   {currRangeLabel}
                 </span>
                 <span className="text-base font-bold text-[var(--text-primary)]">
@@ -344,7 +344,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[11px] text-[var(--text-secondary)] block">
+                <span className="text-[12px] text-[var(--text-secondary)] block">
                   {prevRangeLabel}
                 </span>
                 <span className="text-base font-bold text-[var(--text-secondary)]">
@@ -358,7 +358,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
 
             {/* Current Period Entries */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] px-1">
+              <div className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] px-1">
                 <span>Current ({currRangeLabel})</span>
                 <span className="tabular-nums text-[var(--text-primary)]">
                   {formatCodeAmount(selectedCategoryItem.currentAmountCents, homeCurrency)}
@@ -380,7 +380,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                         <p className="font-semibold text-[var(--text-primary)] truncate">
                           {entry.note?.trim() || selectedCategoryItem.category.name}
                         </p>
-                        <p className="text-[11px] text-[var(--text-secondary)] tabular-nums truncate">
+                        <p className="text-[12px] text-[var(--text-secondary)] tabular-nums truncate">
                           {renderEntrySubline(entry)}
                         </p>
                       </div>
@@ -395,7 +395,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
 
             {/* Previous Period Entries */}
             <div className="space-y-2 pb-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] px-1">
+              <div className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] px-1">
                 <span>Previous ({prevRangeLabel})</span>
                 <span className="tabular-nums text-[var(--text-primary)]">
                   {formatCodeAmount(selectedCategoryItem.previousAmountCents, homeCurrency)}
@@ -417,7 +417,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                         <p className="font-semibold text-[var(--text-primary)] truncate">
                           {entry.note?.trim() || selectedCategoryItem.category.name}
                         </p>
-                        <p className="text-[11px] text-[var(--text-secondary)] tabular-nums truncate">
+                        <p className="text-[12px] text-[var(--text-secondary)] tabular-nums truncate">
                           {renderEntrySubline(entry)}
                         </p>
                       </div>

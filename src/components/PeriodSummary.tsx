@@ -71,7 +71,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
       {/* Primary Warm Headline */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#2C2523]/6 dark:border-white/5">
         <div>
-          <span className="text-[11px] font-semibold tracking-wider uppercase text-[#706764] dark:text-[#B5ADA9] flex items-center gap-1.5">
+          <span className="text-[12px] font-semibold tracking-wider uppercase text-[#706764] dark:text-[#B5ADA9] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#C85A32]" />
             Cycle Balance Overview
           </span>
@@ -84,7 +84,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
         </div>
 
         {/* Home Currency Badge */}
-        <div className="self-start sm:self-center px-3 py-1 rounded-full bg-[#F5EFE9] dark:bg-[#2C2624] text-[11px] font-semibold text-[#706764] dark:text-[#B5ADA9]">
+        <div className="self-start sm:self-center px-3 py-1 rounded-full bg-[#F5EFE9] dark:bg-[#2C2624] text-[12px] font-semibold text-[#706764] dark:text-[#B5ADA9]">
           Home Currency: <span className="text-[#2C2523] dark:text-[#F7F4F0]">{currency}</span>
         </div>
       </div>
@@ -101,7 +101,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
           <div className="text-lg sm:text-xl font-bold text-[#2C2523] dark:text-[#F7F4F0] tabular-nums">
             {formatCents(periodIncome, currency)}
           </div>
-          <span className="text-[10px] text-[#706764] dark:text-[#B5ADA9] mt-0.5">
+          <span className="text-[11.5px] text-[#706764] dark:text-[#B5ADA9] mt-0.5">
             Received in cycle
           </span>
         </div>
@@ -116,7 +116,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
           <div className="text-lg sm:text-xl font-bold text-[#2C2523] dark:text-[#F7F4F0] tabular-nums">
             {formatCents(periodExpenses, currency)}
           </div>
-          <span className="text-[10px] text-[#706764] dark:text-[#B5ADA9] mt-0.5">
+          <span className="text-[11.5px] text-[#706764] dark:text-[#B5ADA9] mt-0.5">
             Total expenses logged
           </span>
         </div>
@@ -135,7 +135,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
           >
             {formatCents(periodBalance, currency, { showSign: true })}
           </div>
-          <span className="text-[10px] text-[#706764] dark:text-[#B5ADA9] mt-0.5">
+          <span className="text-[11.5px] text-[#706764] dark:text-[#B5ADA9] mt-0.5">
             Cycle income - spending
           </span>
         </div>
@@ -149,7 +149,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
               <span className="font-bold text-[#2C2523] dark:text-[#F7F4F0]">
                 Period Spending Budget
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#F5EFE9] dark:bg-[#2C2624] text-[#706764] dark:text-[#B5ADA9] font-medium">
+              <span className="text-[11.5px] px-1.5 py-0.5 rounded-md bg-[#F5EFE9] dark:bg-[#2C2624] text-[#706764] dark:text-[#B5ADA9] font-medium">
                 {activeLimit?.periodId ? 'Cycle override' : 'Repeating default'}
               </span>
             </div>
@@ -158,7 +158,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenLimitModal('overall')}
-                className="text-[11px] font-semibold text-[#C85A32] hover:underline"
+                className="text-[12px] font-semibold text-[#C85A32] hover:underline"
               >
                 Edit limit
               </button>
@@ -176,7 +176,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
           </div>
 
           {/* Reassuring wording */}
-          <div className="flex items-center justify-between text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+          <div className="flex items-center justify-between text-[12px] text-[#706764] dark:text-[#B5ADA9]">
             <span className="font-semibold text-[#2C2523] dark:text-[#F7F4F0]">
               {limitRemaining >= 0 ? (
                 <span>
@@ -218,7 +218,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
               {summary.pendingCount} {summary.pendingCount === 1 ? 'entry waiting for a rate' : 'entries waiting for a rate'}
             </span>
           </div>
-          <span className="text-[11px] text-amber-700/80 dark:text-amber-400/80">
+          <span className="text-[12px] text-amber-700/80 dark:text-amber-400/80">
             (Excluded from totals until exchange rate is retrieved)
           </span>
         </div>
@@ -238,7 +238,7 @@ export const PeriodSummary: React.FC<PeriodSummaryProps> = ({
           </div>
         </div>
 
-        <div className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+        <div className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
           {isRolloverOn ? (
             <span className="text-[#3D7B5E] dark:text-[#529E7C] font-medium">
               Rollover ON (added to cycle start)

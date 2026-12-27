@@ -4,10 +4,13 @@
  */
 
 import { Category, FinanceEntry, UserSettings, BudgetLimit, RecurringRule, RecurringOccurrence } from '../types/finance';
+import { isFrankfurterSupported } from './currency';
 import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS, generateCrossBorderSampleData } from './defaults';
 
 const DB_NAME = 'kumo_finance_db';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
+/** Shape of the backup file. Photos stay inline there, so it did not change with DB version 4. */
+const BACKUP_SCHEMA_VERSION = 3;
 
 let dbInstance: IDBDatabase | null = null;
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -69,10 +72,37 @@ export async function getDB(): Promise<IDBDatabase> {
           occStore.createIndex('date', 'date', { unique: false });
         }
       }
+
+      // Version 4: receipt photos move out of entries into their own store, so
+      // opening the app no longer reads every photo into memory. This runs in the
+      // upgrade transaction: if anything fails, the old data is left as it was.
+      if (oldVersion < 4) {
+        const photoStore = db.createObjectStore('photos', { keyPath: 'id' });
+        const upgradeTx = request.transaction;
+        if (oldVersion >= 1 && upgradeTx) {
+          const cursorReq = upgradeTx.objectStore('entries').openCursor();
+          cursorReq.onsuccess = () => {
+            const cursor = cursorReq.result;
+            if (!cursor) return;
+            const entry = cursor.value as FinanceEntry;
+            if (entry.photoUrl) {
+              photoStore.put({ id: entry.id, photoUrl: entry.photoUrl });
+              cursor.update(withoutPhoto(entry));
+            }
+            cursor.continue();
+          };
+        }
+      }
     };
 
     request.onsuccess = () => {
       dbInstance = request.result;
+      // Step aside if another tab needs to upgrade the database
+      dbInstance.onversionchange = () => {
+        dbInstance?.close();
+        dbInstance = null;
+        dbPromise = null;
+      };
       // Request persistent storage on success
       requestPersistentStorage().catch(() => {});
       resolve(dbInstance);
@@ -106,6 +136,65 @@ export function requestPersistentStorage(): Promise<boolean> {
   return navigator.storage.persist().catch(() => false);
 }
 
+/* -------------------- Receipt photos -------------------- */
+
+/** The entry as it is kept in the entries store: a flag in place of the photo itself. */
+export function withoutPhoto(entry: FinanceEntry): FinanceEntry {
+  const { photoUrl, ...rest } = entry;
+  if (photoUrl) return { ...rest, hasPhoto: true };
+  if (!rest.hasPhoto) delete rest.hasPhoto;
+  return rest;
+}
+
+/**
+ * Writes an entry and its photo together. `photoUrl` replaces the photo;
+ * `hasPhoto` without `photoUrl` keeps the stored one; neither removes it.
+ */
+function putEntry(tx: IDBTransaction, entry: FinanceEntry, method: 'put' | 'add' = 'put') {
+  const photos = tx.objectStore('photos');
+  tx.objectStore('entries')[method](withoutPhoto(entry));
+  if (entry.photoUrl) {
+    photos.put({ id: entry.id, photoUrl: entry.photoUrl });
+  } else if (!entry.hasPhoto) {
+    photos.delete(entry.id);
+  }
+}
+
+async function writeEntries(entries: FinanceEntry[], method: 'put' | 'add' = 'put'): Promise<void> {
+  const db = await getDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(['entries', 'photos'], 'readwrite');
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+    for (const entry of entries) putEntry(tx, entry, method);
+  });
+}
+
+/** Returns the entry with its photo loaded, for viewing, editing or undo. */
+export async function loadEntryPhoto(entry: FinanceEntry): Promise<FinanceEntry> {
+  if (entry.photoUrl || !entry.hasPhoto) return entry;
+  const db = await getDB();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('photos', 'readonly').objectStore('photos').get(entry.id);
+    request.onsuccess = () => {
+      const photoUrl = request.result?.photoUrl as string | undefined;
+      resolve(photoUrl ? { ...entry, photoUrl } : entry);
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function getAllPhotos(): Promise<Map<string, string>> {
+  const db = await getDB();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('photos', 'readonly').objectStore('photos').getAll();
+    request.onsuccess = () =>
+      resolve(new Map((request.result || []).map((p: { id: string; photoUrl: string }) => [p.id, p.photoUrl])));
+    request.onerror = () => reject(request.error);
+  });
+}
+
 /* -------------------- Entries -------------------- */
 
 export async function getAllEntries(): Promise<FinanceEntry[]> {
@@ -129,82 +218,25 @@ export async function getAllEntries(): Promise<FinanceEntry[]> {
 }
 
 export async function addEntry(entry: FinanceEntry): Promise<void> {
-  const db = await getDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('entries', 'readwrite');
-    const store = tx.objectStore('entries');
-    const request = store.add(entry);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
+  return writeEntries([entry], 'add');
 }
 
 export async function bulkAddEntries(entries: FinanceEntry[]): Promise<void> {
-  const db = await getDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('entries', 'readwrite');
-    const store = tx.objectStore('entries');
-
-    for (const entry of entries) {
-      store.put(entry);
-    }
-
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  return writeEntries(entries);
 }
 
 export async function updateEntry(entry: FinanceEntry): Promise<void> {
-  const db = await getDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('entries', 'readwrite');
-    const store = tx.objectStore('entries');
-    const request = store.put(entry);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
+  return writeEntries([entry]);
 }
 
 export async function deleteEntry(id: string): Promise<void> {
   const db = await getDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction('entries', 'readwrite');
-    const store = tx.objectStore('entries');
-    const request = store.delete(id);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/**
- * Removes only sample test entries without modifying real user entries
- */
-export async function clearSampleEntries(): Promise<number> {
-  const db = await getDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('entries', 'readwrite');
-    const store = tx.objectStore('entries');
-    const request = store.openCursor();
-    let count = 0;
-
-    request.onsuccess = () => {
-      const cursor = request.result;
-      if (cursor) {
-        const item = cursor.value as FinanceEntry;
-        if (item.isSample) {
-          cursor.delete();
-          count++;
-        }
-        cursor.continue();
-      } else {
-        resolve(count);
-      }
-    };
-
-    request.onerror = () => reject(request.error);
+    const tx = db.transaction(['entries', 'photos'], 'readwrite');
+    tx.objectStore('entries').delete(id);
+    tx.objectStore('photos').delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
   });
 }
 
@@ -221,7 +253,7 @@ export async function clearAllSampleData(): Promise<{
   const db = await getDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(
-      ['entries', 'limits', 'recurring', 'recurring_occurrences'],
+      ['entries', 'photos', 'limits', 'recurring', 'recurring_occurrences'],
       'readwrite'
     );
     const counts = {
@@ -242,6 +274,7 @@ export async function clearAllSampleData(): Promise<{
         if (cursor) {
           const val = cursor.value as { isSample?: boolean };
           if (val && val.isSample === true) {
+            if (storeName === 'entries') tx.objectStore('photos').delete(cursor.primaryKey);
             cursor.delete();
             counts[counterKey]++;
           }
@@ -664,8 +697,37 @@ export async function migrateExistingEntries(homeCurrency: string): Promise<Fina
   return hasModifications ? await getAllEntries() : entries;
 }
 
+function daysApart(a: string, b: string): number {
+  return Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
+}
+
 /**
- * Converts all pending or estimated entries when online.
+ * An estimate is replaced only by something better: the real rate for that day,
+ * or a rate from a date closer to the entry. Otherwise a past entry would be
+ * revalued at today's rate on every launch.
+ */
+export function isBetterRate(
+  entry: FinanceEntry,
+  next: { rate: number; rateStatus: string; rateDate?: string }
+): boolean {
+  if (!(next.rate > 0)) return false;
+  if (entry.rateStatus === 'pending' || !(entry.rate > 0)) return true;
+  if (next.rateStatus === 'fetched') return true;
+  if (!entry.rateDate || !next.rateDate) return false;
+  return daysApart(next.rateDate, entry.date) < daysApart(entry.rateDate, entry.date);
+}
+
+/** Currencies with no historical source: once estimated, no better rate will ever come. */
+function isSettledEstimate(entry: FinanceEntry, homeCurrency: string): boolean {
+  return (
+    entry.rateStatus === 'estimated' &&
+    entry.rateSource === 'ExchangeRate-API' &&
+    !(isFrankfurterSupported(entry.currency.toUpperCase()) && isFrankfurterSupported(homeCurrency.toUpperCase()))
+  );
+}
+
+/**
+ * Converts pending entries when online, and improves estimated ones when a better rate exists.
  * Skips entries where rateEditedManually is true.
  */
 export async function refreshPendingRates(
@@ -681,7 +743,8 @@ export async function refreshPendingRates(
     (e) =>
       !e.rateEditedManually &&
       e.currency.toUpperCase() !== homeCurrency.toUpperCase() &&
-      (e.rateStatus === 'pending' || e.rateStatus === 'estimated')
+      (e.rateStatus === 'pending' || e.rateStatus === 'estimated') &&
+      !isSettledEstimate(e, homeCurrency)
   );
 
   if (candidates.length === 0) {
@@ -692,7 +755,7 @@ export async function refreshPendingRates(
   for (const item of candidates) {
     try {
       const res = await getRateFn(item.currency, homeCurrency, item.date);
-      if (res.rate > 0) {
+      if (isBetterRate(item, res)) {
         item.rate = res.rate;
         item.homeAmount = Math.round(item.amount * res.rate);
         item.rateStatus = res.rateStatus;
@@ -771,8 +834,9 @@ export async function exportDatabase(includePhotos: boolean): Promise<{
   backup: any;
   estimatedSizeKb: number;
 }> {
-  const [entries, categories, limits, settings, recurring, recurringOccurrences] = await Promise.all([
+  const [entries, photos, categories, limits, settings, recurring, recurringOccurrences] = await Promise.all([
     getAllEntries(),
+    includePhotos ? getAllPhotos() : Promise.resolve(new Map<string, string>()),
     getAllCategories(),
     getAllLimits(),
     getStoredSettings(),
@@ -782,15 +846,15 @@ export async function exportDatabase(includePhotos: boolean): Promise<{
 
   const processedEntries = entries.map((e) => {
     const entry = { ...e };
-    if (!includePhotos) {
-      delete entry.photoUrl;
-    }
-    return entry;
+    delete entry.photoUrl;
+    delete entry.hasPhoto;
+    const photoUrl = photos.get(e.id);
+    return photoUrl ? { ...entry, photoUrl } : entry;
   });
 
   const backup = {
     appId: 'quetzaly',
-    schemaVersion: DB_VERSION,
+    schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     data: {
       entries: processedEntries,
@@ -833,7 +897,7 @@ export function validateBackup(backupObj: any): {
       error: "This file wasn't exported from Quetzaly.",
     };
   }
-  if (typeof backupObj.schemaVersion !== 'number' || backupObj.schemaVersion > DB_VERSION) {
+  if (typeof backupObj.schemaVersion !== 'number' || backupObj.schemaVersion > BACKUP_SCHEMA_VERSION) {
     return {
       valid: false,
       error: "This backup comes from a newer version of Quetzaly. Update the app and try again.",
@@ -901,7 +965,7 @@ export async function importDatabase(backupObj: any, mode: 'replace' | 'merge'):
     };
 
     const tx = db.transaction(
-      ['entries', 'categories', 'limits', 'settings', 'recurring', 'recurring_occurrences'],
+      ['entries', 'photos', 'categories', 'limits', 'settings', 'recurring', 'recurring_occurrences'],
       'readwrite'
     );
     const entryStore = tx.objectStore('entries');
@@ -918,6 +982,7 @@ export async function importDatabase(backupObj: any, mode: 'replace' | 'merge'):
 
     if (mode === 'replace') {
       entryStore.clear();
+      tx.objectStore('photos').clear();
       catStore.clear();
       limitStore.clear();
       settingsStore.clear();
@@ -945,7 +1010,7 @@ export async function importDatabase(backupObj: any, mode: 'replace' | 'merge'):
       }
 
       for (const entry of entries) {
-        entryStore.put(entry);
+        putEntry(tx, entry);
         importedCount++;
       }
 
@@ -1006,7 +1071,7 @@ export async function importDatabase(backupObj: any, mode: 'replace' | 'merge'):
         const existingEntryKeys = new Set(entryReq.result as string[]);
         for (const entry of entries) {
           if (!existingEntryKeys.has(entry.id)) {
-            entryStore.put(entry);
+            putEntry(tx, entry);
             importedCount++;
           }
         }

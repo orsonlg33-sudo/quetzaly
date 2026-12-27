@@ -157,7 +157,7 @@ export const RecurringModal: React.FC<RecurringModalProps> = ({
         {/* Header */}
         <div className="p-6 pb-2 border-b border-[var(--border-subtle)] shrink-0 flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
               {editingRule ? 'Edit recurring entry' : 'New recurring entry'}
             </span>
           </div>
@@ -327,7 +327,7 @@ export const RecurringModal: React.FC<RecurringModalProps> = ({
               </div>
 
               {/* Live grey line: "Repeats monthly on the 12th. Next: Dec 12." */}
-              <p className="text-[11px] text-[var(--text-secondary)] pt-0.5">
+              <p className="text-[12px] text-[var(--text-secondary)] pt-0.5">
                 {getScheduleSummaryText(frequency, startDate, hasEndDate ? endDate : undefined)}
               </p>
             </div>
@@ -335,7 +335,7 @@ export const RecurringModal: React.FC<RecurringModalProps> = ({
             <div className="flex items-center justify-between gap-4">
               <div>
                 <span className="text-xs font-medium text-[var(--text-secondary)] block">End date</span>
-                <span className="text-[11px] text-[var(--text-secondary)] opacity-80">Rule stops repeating after this date</span>
+                <span className="text-[12px] text-[var(--text-secondary)] opacity-80">Rule stops repeating after this date</span>
               </div>
               <button
                 type="button"
@@ -382,7 +382,7 @@ export const RecurringModal: React.FC<RecurringModalProps> = ({
           <div className="flex items-center justify-between py-2 border-t border-[var(--border-subtle)]/50">
             <div>
               <span className="text-xs font-medium text-[var(--text-primary)] block">Add automatically</span>
-              <span className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+              <span className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
                 Posts entries immediately on schedule without waiting for confirmation
               </span>
             </div>
@@ -406,7 +406,7 @@ export const RecurringModal: React.FC<RecurringModalProps> = ({
             <div className="flex items-center justify-between py-2 border-t border-[var(--border-subtle)]/50">
               <div>
                 <span className="text-xs font-medium text-[var(--text-primary)] block">Active status</span>
-                <span className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                <span className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
                   {active ? 'Rule is active and generating entries' : 'Rule is paused (no occurrences will be created)'}
                 </span>
               </div>

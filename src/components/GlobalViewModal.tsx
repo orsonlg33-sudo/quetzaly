@@ -71,7 +71,7 @@ export const GlobalViewModal: React.FC<GlobalViewModalProps> = ({
               <h3 className="text-sm font-bold text-[#2C2523] dark:text-[#F7F4F0]">
                 All-Time Global View
               </h3>
-              <p className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+              <p className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
                 Lifetime balance and history across budget periods
               </p>
             </div>
@@ -89,7 +89,7 @@ export const GlobalViewModal: React.FC<GlobalViewModalProps> = ({
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {/* All-time big card */}
           <div className="p-4 rounded-2xl bg-[#FBF9F5] dark:bg-[#191514] border border-[#2C2523]/6 dark:border-white/5 flex flex-col gap-2">
-            <span className="text-[11px] uppercase tracking-wider font-semibold text-[#706764] dark:text-[#B5ADA9]">
+            <span className="text-[12px] uppercase tracking-wider font-semibold text-[#706764] dark:text-[#B5ADA9]">
               All-Time Net Balance
             </span>
             <div
@@ -102,7 +102,7 @@ export const GlobalViewModal: React.FC<GlobalViewModalProps> = ({
 
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#2C2523]/6 dark:border-white/5 mt-1">
               <div>
-                <span className="text-[10px] text-[#706764] dark:text-[#B5ADA9] block">
+                <span className="text-[11.5px] text-[#706764] dark:text-[#B5ADA9] block">
                   Total Income Logged
                 </span>
                 <span className="text-xs font-bold text-[#3D7B5E] dark:text-[#529E7C] tabular-nums">
@@ -110,7 +110,7 @@ export const GlobalViewModal: React.FC<GlobalViewModalProps> = ({
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-[#706764] dark:text-[#B5ADA9] block">
+                <span className="text-[11.5px] text-[#706764] dark:text-[#B5ADA9] block">
                   Total Expenses Logged
                 </span>
                 <span className="text-xs font-bold text-[#C85A32] dark:text-[#E07A5F] tabular-nums">
@@ -150,12 +150,12 @@ export const GlobalViewModal: React.FC<GlobalViewModalProps> = ({
                             {s.period.label}
                           </span>
                           {isCurrent && (
-                            <span className="text-[9px] uppercase px-1.5 py-0.2 rounded-md bg-[#C85A32] text-white font-semibold">
+                            <span className="text-[11.5px] uppercase px-1.5 py-0.2 rounded-md bg-[#C85A32] text-white font-semibold">
                               Active
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-[#706764] dark:text-[#B5ADA9]">
+                        <p className="text-[11.5px] text-[#706764] dark:text-[#B5ADA9]">
                           {s.entryCount} {s.entryCount === 1 ? 'entry' : 'entries'} · Income: {formatCents(s.periodIncome, currency)} · Spent: {formatCents(s.periodExpenses, currency)}
                         </p>
                       </div>

@@ -76,7 +76,7 @@ export const RecurringPage: React.FC<RecurringPageProps> = ({
 
       {/* Small Section Label: ACTIVE · N */}
       <div className="px-1">
-        <span className="text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+        <span className="text-[12px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
           ACTIVE · {activeCount}
         </span>
       </div>
@@ -123,18 +123,18 @@ export const RecurringPage: React.FC<RecurringPageProps> = ({
                           {rule.note || category.name}
                         </span>
                         {!rule.active && (
-                          <span className="text-[10px] font-semibold text-[var(--text-secondary)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-full">
+                          <span className="text-[11.5px] font-semibold text-[var(--text-secondary)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-full">
                             Paused
                           </span>
                         )}
                         {rule.autoAdd && (
-                          <span className="text-[10px] font-semibold text-[var(--accent)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-full">
+                          <span className="text-[11.5px] font-semibold text-[var(--accent)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-full">
                             Auto
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] mt-0.5">
+                      <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)] mt-0.5">
                         <span>{scheduleDesc}</span>
                         <span>·</span>
                         <span className={!rule.active ? 'opacity-60' : ''}>{nextDueStr}</span>

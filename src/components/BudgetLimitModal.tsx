@@ -116,7 +116,7 @@ export const BudgetLimitModal: React.FC<BudgetLimitModalProps> = ({
       <div className="p-6 space-y-5 overflow-y-auto flex-1 min-h-0">
           {/* Header Title */}
           <div>
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
               {currentMatchingLimit ? (
                 limitType === 'overall' ? 'Editing · Overall' : `Editing · ${currentCategory?.name || 'Category'}`
               ) : (

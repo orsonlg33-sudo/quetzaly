@@ -130,13 +130,13 @@ export const WarmEmberBalanceCard: React.FC<WarmEmberBalanceCardProps> = ({
         <div className="flex items-center justify-between pt-3 mt-3 border-t border-black/15 text-xs font-medium text-[#0F100E]">
           {metrics.secondaryLabel && metrics.secondaryAmountCents !== null ? (
             <div>
-              <span className="block text-[11px] text-[#0F100E]/80">{metrics.secondaryLabel}</span>
+              <span className="block text-[12px] text-[#0F100E]/80">{metrics.secondaryLabel}</span>
               <span className="font-bold tabular-nums text-[18px]">
                 {formatCents(metrics.secondaryAmountCents, currency)}{' '}
                 <span className="text-[12px] font-normal text-[#0F100E]/80">a day</span>
               </span>
               {showsReserve && (
-                <span className="block text-[11px] text-[#0F100E]/80">
+                <span className="block text-[12px] text-[#0F100E]/80">
                   after {formatCents(metrics.reservedForBillsCents, currency)} held for{' '}
                   {reservedBillCount} {reservedBillCount === 1 ? 'bill' : 'bills'}
                 </span>
@@ -147,7 +147,7 @@ export const WarmEmberBalanceCard: React.FC<WarmEmberBalanceCardProps> = ({
           )}
 
           <div className="text-right">
-            <span className="block text-[11px] text-[#0F100E]/80">Cycle period</span>
+            <span className="block text-[12px] text-[#0F100E]/80">Cycle period</span>
             <span className="font-semibold text-[13px]">{activePeriod.label.split(',')[0]}</span>
           </div>
         </div>
@@ -156,15 +156,15 @@ export const WarmEmberBalanceCard: React.FC<WarmEmberBalanceCardProps> = ({
         {isExpanded && (
           <div className="mt-4 pt-4 border-t border-black/20 grid grid-cols-3 gap-2 text-center animate-in fade-in duration-200 text-[#0F100E]">
             <div>
-              <span className="block text-[10px] uppercase font-bold opacity-80">Income</span>
+              <span className="block text-[11.5px] uppercase font-bold opacity-80">Income</span>
               <span className="font-bold tabular-nums text-xs">{formatCents(periodIncome, currency)}</span>
             </div>
             <div>
-              <span className="block text-[10px] uppercase font-bold opacity-80">Spending</span>
+              <span className="block text-[11.5px] uppercase font-bold opacity-80">Spending</span>
               <span className="font-bold tabular-nums text-xs">{formatCents(periodExpenses, currency)}</span>
             </div>
             <div>
-              <span className="block text-[10px] uppercase font-bold opacity-80">Carried Over</span>
+              <span className="block text-[11.5px] uppercase font-bold opacity-80">Carried Over</span>
               <span className="font-bold tabular-nums text-xs">{formatCents(effectiveStartingBalance, currency)}</span>
             </div>
           </div>
@@ -173,7 +173,7 @@ export const WarmEmberBalanceCard: React.FC<WarmEmberBalanceCardProps> = ({
         {/* How the safe-to-spend figure was reached, and the bills behind it */}
         {isExpanded && showsReserve && (
           <div className="mt-3 pt-3 border-t border-black/20 text-[#0F100E] animate-in fade-in duration-200">
-            <div className="space-y-1 text-[11px]">
+            <div className="space-y-1 text-[12px]">
               <div className="flex items-center justify-between gap-3">
                 <span className="opacity-80">Left to spend</span>
                 <span className="font-semibold tabular-nums">
@@ -196,7 +196,7 @@ export const WarmEmberBalanceCard: React.FC<WarmEmberBalanceCardProps> = ({
               </div>
             </div>
 
-            <ul className="mt-2 pt-2 border-t border-black/15 space-y-1 text-[11px]">
+            <ul className="mt-2 pt-2 border-t border-black/15 space-y-1 text-[12px]">
               {billReserve.bills.slice(0, 5).map((bill) => (
                 <li key={`${bill.ruleId}_${bill.date}`} className="flex items-center justify-between gap-3">
                   <span className="truncate opacity-80">
@@ -216,7 +216,7 @@ export const WarmEmberBalanceCard: React.FC<WarmEmberBalanceCardProps> = ({
             </ul>
 
             {billReserve.unconvertedCount > 0 && (
-              <p className="mt-2 text-[10px] opacity-75">
+              <p className="mt-2 text-[11.5px] opacity-75">
                 {billReserve.unconvertedCount} {billReserve.unconvertedCount === 1 ? 'bill is' : 'bills are'} in
                 another currency with no saved rate, so {billReserve.unconvertedCount === 1 ? 'it is' : 'they are'} not
                 included in the figure above.

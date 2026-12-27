@@ -124,7 +124,7 @@ export const CurrencyPickerSheet: React.FC<CurrencyPickerSheetProps> = ({
               {name}
             </p>
             {sublineText ? (
-              <p className="text-[11px] text-[var(--text-secondary)]">
+              <p className="text-[12px] text-[var(--text-secondary)]">
                 {sublineText}
               </p>
             ) : null}
@@ -200,7 +200,7 @@ export const CurrencyPickerSheet: React.FC<CurrencyPickerSheetProps> = ({
           <>
             {/* Home Currency Item */}
             <div>
-              <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block mb-1">
+              <span className="text-[11.5px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block mb-1">
                 Home
               </span>
               <div className="divide-y divide-[var(--border-subtle)]">
@@ -215,7 +215,7 @@ export const CurrencyPickerSheet: React.FC<CurrencyPickerSheetProps> = ({
             {/* Recent Currencies */}
             {cleanedRecents.length > 0 && (
               <div>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block mb-1">
+                <span className="text-[11.5px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block mb-1">
                   Recent
                 </span>
                 <div className="divide-y divide-[var(--border-subtle)]">
@@ -234,7 +234,7 @@ export const CurrencyPickerSheet: React.FC<CurrencyPickerSheetProps> = ({
 
         {/* All Currencies Section */}
         <div>
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block mb-1">
+          <span className="text-[11.5px] uppercase font-bold tracking-wider text-[var(--text-secondary)] px-1 block mb-1">
             {isSearching ? `Matching Currencies (${filteredCurrencies.length})` : 'All Currencies'}
           </span>
 

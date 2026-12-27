@@ -68,7 +68,7 @@ export const PeriodHeader: React.FC<PeriodHeaderProps> = ({
             <button
               type="button"
               onClick={onJumpToCurrent}
-              className="text-[11px] font-semibold text-[var(--accent)] hover:underline mt-0.5"
+              className="text-[12px] font-semibold text-[var(--accent)] hover:underline mt-0.5"
             >
               Back to Current Cycle
             </button>

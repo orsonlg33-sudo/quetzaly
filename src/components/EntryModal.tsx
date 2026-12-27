@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   X,
   Camera,
@@ -18,6 +18,7 @@ import { Category, FinanceEntry, TransactionType, UserSettings, RateStatus } fro
 import { decimalStringToCents, centsToDecimalString, formatCents, formatExchangeRate, getCurrencyConfig, formatTransactionDate } from '../lib/currency';
 import { useModalStack } from '../lib/modalStack';
 import { compressReceiptImage } from '../lib/imageCompressor';
+import { suggestCategory } from '../lib/categorySuggestion';
 import { formatDateKey } from '../lib/periodMath';
 import { getExchangeRate, calculateHomeAmountCents } from '../lib/exchangeRate';
 import { CurrencyPickerSheet } from './CurrencyPickerSheet';
@@ -29,6 +30,8 @@ interface EntryModalProps {
   onClose: () => void;
   onSave: (entry: Partial<FinanceEntry>) => void;
   categories: Category[];
+  /** Past entries, used to suggest a category from the note */
+  entries: FinanceEntry[];
   settings: UserSettings;
   editingEntry?: FinanceEntry | null;
   onOpenCategoryManager?: () => void;
@@ -39,6 +42,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
   onClose,
   onSave,
   categories,
+  entries,
   settings,
   editingEntry,
   onOpenCategoryManager,
@@ -279,6 +283,11 @@ export const EntryModal: React.FC<EntryModalProps> = ({
     handleBackspacePress,
   ]);
 
+  const suggestedCategory = useMemo(
+    () => (isOpen ? suggestCategory(note, type, entries, categories) : null),
+    [isOpen, note, type, entries, categories]
+  );
+
   if (!isOpen) return null;
 
   const currConfig = getCurrencyConfig(currency);
@@ -302,12 +311,19 @@ export const EntryModal: React.FC<EntryModalProps> = ({
     }, 500);
   };
 
-  const endBackspaceLongPress = () => {
+  const cancelBackspaceLongPress = () => {
     if (backspaceTimerRef.current) {
       clearTimeout(backspaceTimerRef.current);
       backspaceTimerRef.current = null;
     }
-    if (!isLongPressRef.current) {
+  };
+
+  // Touch screens fire pointerleave straight after pointerup, so only the
+  // release deletes a digit. Leaving the key just cancels the long press.
+  const endBackspaceLongPress = () => {
+    const wasPressed = backspaceTimerRef.current !== null;
+    cancelBackspaceLongPress();
+    if (wasPressed && !isLongPressRef.current) {
       handleBackspacePress();
     }
   };
@@ -407,6 +423,8 @@ export const EntryModal: React.FC<EntryModalProps> = ({
 
   // Drag down handlers
   const handleTouchStart = (e: React.TouchEvent) => {
+    // A swipe that begins in the category list is a scroll, not a dismissal
+    if ((e.target as HTMLElement).closest('[data-no-drag]')) return;
     setDragStartY(e.touches[0].clientY);
   };
 
@@ -579,7 +597,8 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                   type="button"
                   onPointerDown={startBackspaceLongPress}
                   onPointerUp={endBackspaceLongPress}
-                  onPointerLeave={endBackspaceLongPress}
+                  onPointerLeave={cancelBackspaceLongPress}
+                  onPointerCancel={cancelBackspaceLongPress}
                   className="h-[clamp(36px,5.2dvh,46px)] text-base rounded-2xl bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition-all flex items-center justify-center cursor-pointer"
                   title="Backspace (long-press to clear)"
                 >
@@ -633,7 +652,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
             </div>
 
             {/* Body (flex-1 min-h-0 overflow-y-auto): Title, pills, and 3-column tile grid */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-3 relative">
+            <div data-no-drag className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 py-4 space-y-3 relative">
               {/* Title */}
               <h3 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
                 What was it for?
@@ -666,6 +685,22 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                   {photoUrl ? 'Receipt attached' : '+ Receipt'}
                 </button>
               </div>
+
+              {suggestedCategory && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategoryAndSave(suggestedCategory.id)}
+                  className="w-full p-3 rounded-2xl bg-[var(--accent)]/10 border border-[var(--accent)]/50 flex items-center gap-3 text-left transition-all active:scale-98 cursor-pointer"
+                >
+                  <span className="text-2xl">{suggestedCategory.emoji}</span>
+                  <span className="min-w-0">
+                    <span className="block text-xs text-[var(--text-secondary)]">Suggested from your notes</span>
+                    <span className="block text-sm font-semibold text-[var(--text-primary)] truncate">
+                      {suggestedCategory.name}
+                    </span>
+                  </span>
+                </button>
+              )}
 
               {/* 3-Column Grid of Large Category Tiles */}
               <div className="grid grid-cols-3 gap-3 pt-2 pb-6">

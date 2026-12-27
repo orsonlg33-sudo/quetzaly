@@ -70,6 +70,11 @@ export function registerServiceWorker(
     navigator.serviceWorker
       .register('/sw.js')
       .then((registration) => {
+        // Installed apps can stay open for days, so look for updates on return
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') registration.update().catch(() => {});
+        });
+
         // Handle update found
         registration.onupdatefound = () => {
           const installingWorker = registration.installing;
@@ -108,10 +113,20 @@ export function registerServiceWorker(
  * Trigger reload when user clicks "Reload" on update toast (Requirement 5)
  */
 export function applySWUpdate(): void {
-  if (registrationWaitingSW) {
-    registrationWaitingSW.postMessage({ type: 'SKIP_WAITING' });
+  if (!registrationWaitingSW) {
+    window.location.reload();
+    return;
   }
-  window.location.reload();
+  // Reload once the new version has taken over; reloading sooner shows the old one
+  let reloaded = false;
+  const reload = () => {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', reload);
+  setTimeout(reload, 3000);
+  registrationWaitingSW.postMessage({ type: 'SKIP_WAITING' });
 }
 
 /**

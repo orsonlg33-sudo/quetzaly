@@ -191,7 +191,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
                   );
                 })}
               </div>
-              <p className="text-[11px] text-[var(--text-secondary)]">
+              <p className="text-[12px] text-[var(--text-secondary)]">
                 Starts on the {monthStartDay}
                 {getOrdinalSuffix(monthStartDay)}. Can be changed anytime in Settings.
               </p>

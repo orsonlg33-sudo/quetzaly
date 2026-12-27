@@ -89,7 +89,7 @@ export const CategoryShiftWidget: React.FC<CategoryShiftWidgetProps> = ({
         <h3 className="text-sm font-bold text-[#2C2523] dark:text-[#F7F4F0]">
           Category Shifts vs. Last Cycle
         </h3>
-        <p className="text-[11px] text-[#706764] dark:text-[#B5ADA9]">
+        <p className="text-[12px] text-[#706764] dark:text-[#B5ADA9]">
           Changes in spending per category compared to previous cycle
         </p>
       </div>
@@ -122,7 +122,7 @@ export const CategoryShiftWidget: React.FC<CategoryShiftWidgetProps> = ({
                 </span>
 
                 <span
-                  className={`text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-md ${
+                  className={`text-[12px] font-bold tabular-nums px-2 py-0.5 rounded-md ${
                     isIncrease
                       ? 'bg-[#C85A32]/10 text-[#C85A32]'
                       : isDecrease

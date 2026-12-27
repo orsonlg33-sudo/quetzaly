@@ -57,7 +57,7 @@ export const SixCycleTrendWidget: React.FC<SixCycleTrendWidgetProps> = ({
         <h3 className="text-sm font-semibold text-[var(--text-primary)]">
           Multi-Cycle Trajectory ({summaries.length} {summaries.length === 1 ? 'Cycle' : 'Cycles'})
         </h3>
-        <p className="text-[11px] text-[var(--text-secondary)]">
+        <p className="text-[12px] text-[var(--text-secondary)]">
           Income versus spending trend over time
         </p>
       </div>
@@ -108,7 +108,7 @@ export const SixCycleTrendWidget: React.FC<SixCycleTrendWidgetProps> = ({
               </div>
 
               <span
-                className={`text-[9px] font-semibold truncate tabular-nums ${
+                className={`text-[11.5px] font-semibold truncate tabular-nums ${
                   isCurrent ? 'text-[var(--accent)] font-bold' : 'text-[var(--text-secondary)]'
                 }`}
               >
