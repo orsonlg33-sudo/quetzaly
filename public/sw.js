@@ -59,6 +59,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // The scanner test page is separate from the app and is never served from its cache
+  if (new URL(request.url).pathname.startsWith('/scan-test')) return;
+
   const key = request.mode === 'navigate' ? '/index.html' : request;
   event.respondWith(
     caches
